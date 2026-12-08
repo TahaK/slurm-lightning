@@ -1,1 +1,2 @@
-__version__ = "0.0.1"
+"""Template for multi-node PyTorch Lightning training on Slurm clusters."""
+__version__ = "0.1.0"

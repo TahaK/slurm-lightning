@@ -3,6 +3,11 @@ _proc/
 data/
 lightning_logs/
 wandb/
+runs/
+.venv/
+*.ckpt
+*.sif
+slurm-*.out
 
 *.bak
 .gitattributes
