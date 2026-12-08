@@ -1,4 +1,5 @@
 # UHeM (Altay) runtime environment. Sourced by setup_env.sh and every sbatch script.
+# shellcheck disable=SC2034  # these variables are read by the scripts that source this file
 #
 # UNVERIFIED: these defaults come from UHeM's public wiki (wiki.uhem.itu.edu.tr, Dec 2026), not from
 # a test on the cluster. Altay replaced Sarıyer on 1 Aug 2026. User files live under /ari/users;

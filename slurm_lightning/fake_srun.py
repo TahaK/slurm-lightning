@@ -14,6 +14,7 @@ import random
 import signal
 import subprocess
 import sys
+import threading
 from dataclasses import dataclass
 
 __all__ = ["fake_slurm_env", "fake_srun", "TaskResult", "main"]
@@ -59,7 +60,8 @@ def fake_srun(cmd: list[str], nodes: int = 1, ntasks_per_node: int = 2, timeout:
     def forward(signum, _):
         for p in procs:
             if p.poll() is None: p.send_signal(signum)
-    old = {s: signal.signal(s, forward) for s in (signal.SIGUSR1, signal.SIGTERM)}
+    main = threading.current_thread() is threading.main_thread()  # signal handlers only work there
+    old = {s: signal.signal(s, forward) for s in (signal.SIGUSR1, signal.SIGTERM)} if main else {}
     results = []
     try:
         for i, p in enumerate(procs):

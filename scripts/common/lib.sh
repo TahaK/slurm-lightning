@@ -21,6 +21,7 @@ sl_run_with_requeue() {
   local run_dir=$1; shift
   "$@" &
   local pid=$!
+  # shellcheck disable=SC2064  # expand run_dir now, on purpose
   trap "_sl_on_usr1 '$run_dir'" USR1
   local rc=0
   # `wait` returns early (status > 128) whenever the trap fires, so keep waiting until srun exits.

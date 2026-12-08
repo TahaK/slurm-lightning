@@ -1,4 +1,5 @@
 # Pinned versions shared by every cluster's setup_env.sh. Bump them here, in one place.
+# shellcheck disable=SC2034  # these variables are read by the scripts that source this file
 SL_UV_VERSION=0.13.13
 SL_PYTHON_VERSION=3.12
 SL_TORCH_VERSION=2.14.1

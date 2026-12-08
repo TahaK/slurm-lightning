@@ -1,4 +1,5 @@
 # TRUBA (ARF, kolyoz-cuda) runtime environment. Sourced by setup_env.sh and every sbatch script.
+# shellcheck disable=SC2034  # these variables are read by the scripts that source this file
 # Override any SL_* variable by exporting it before you run sbatch (sbatch passes your environment on).
 #
 # Storage rules on ARF: run jobs from /arf/scratch/$USER and keep Slurm logs there. Do not create

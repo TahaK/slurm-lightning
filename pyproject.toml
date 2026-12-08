@@ -23,7 +23,7 @@ dependencies = [
 
 [project.optional-dependencies]
 wandb = ["wandb"]
-dev = ["pytest", "fastship==0.1.31"]
+dev = ["pytest", "fastship==0.1.31", "wandb"]
 
 [project.scripts]
 sl-train = "slurm_lightning.cli:main"
@@ -47,17 +47,17 @@ filterwarnings = ["ignore::DeprecationWarning", "ignore::UserWarning"]
 [tool.fastship]
 lib-path = "slurm_lightning"
 title = "Slurm × Lightning"
-description = "From zero to multi-node PyTorch Lightning DDP on TRUBA and UHeM"
+description = "From zero to multi-node PyTorch Lightning DDP on TRUBA"
 site-url = "https://tahak.github.io/slurm-lightning"
 toc = true
 toc-depth = 3
 css = "styles.css"
 nav-links = [
   { text = "Start", href = "index.html" },
-  { text = "First job", href = "04_first_job.html" },
-  { text = "Multi-node", href = "05_multinode.html" },
-  { text = "Failure index", href = "08_debugging.html" },
-  { text = "Cheat sheets", href = "09_cheatsheets.html" },
+  { text = "First job", href = "first_job.html" },
+  { text = "Multi-node", href = "multinode.html" },
+  { text = "Failure index", href = "debugging.html" },
+  { text = "Cheat sheets", href = "cheatsheets.html" },
 ]
 tools = [
   { icon = "github", href = "https://github.com/TahaK/slurm-lightning", label = "GitHub" },

@@ -2,7 +2,7 @@
 
 A guide and template for running **multi-node PyTorch Lightning (DDP)** jobs on Slurm clusters,
 written for the [Autonomous Agents Lab](https://github.com/TahaK) at Boğaziçi University.
-It covers **TRUBA** (ARF, `kolyoz-cuda`) and **UHeM** (Altay).
+It targets **TRUBA** (ARF, `kolyoz-cuda`). Draft scripts for UHeM (Altay) are included but optional and unverified.
 
 📖 **Read the guide: <https://tahak.github.io/slurm-lightning>**
 
