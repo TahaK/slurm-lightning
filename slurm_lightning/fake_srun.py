@@ -11,6 +11,7 @@ with local processes: it sets `SLURM_NTASKS`, `SLURM_PROCID`, `SLURM_LOCALID`, `
 import argparse
 import os
 import random
+import signal
 import subprocess
 import sys
 from dataclasses import dataclass
@@ -46,18 +47,26 @@ def fake_srun(cmd: list[str], nodes: int = 1, ntasks_per_node: int = 2, timeout:
     "Run `cmd` as `nodes × ntasks_per_node` fake Slurm tasks and collect each task's output."
     port = port or random.randint(20000, 40000)
     base = {**os.environ, **(extra_env or {})}
+    # Inside a (fake) batch job, keep its job id/name, as the real srun does.
+    job = dict(job_id=int(base.get("SLURM_JOB_ID", 4242)), job_name=base.get("SLURM_JOB_NAME", "fake-srun"))
     # Never inherit a real allocation's variables from the calling shell.
     for k in [k for k in base if k.startswith("SLURM_") or k in ("MASTER_ADDR", "MASTER_PORT")]: del base[k]
     base.setdefault("CUDA_VISIBLE_DEVICES", "")  # gloo on CPU: keep GPUs out of the simulation
     n = nodes * ntasks_per_node
-    procs = [subprocess.Popen(cmd, env={**base, **fake_slurm_env(i, nodes, ntasks_per_node, port=port)}, cwd=cwd,
-                              stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True) for i in range(n)]
+    procs = [subprocess.Popen(cmd, env={**base, **fake_slurm_env(i, nodes, ntasks_per_node, port=port, **job)},
+                              cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True) for i in range(n)]
+    # Like srun, pass SIGUSR1/SIGTERM on to every task (this is how a requeue signal reaches Lightning).
+    def forward(signum, _):
+        for p in procs:
+            if p.poll() is None: p.send_signal(signum)
+    old = {s: signal.signal(s, forward) for s in (signal.SIGUSR1, signal.SIGTERM)}
     results = []
     try:
         for i, p in enumerate(procs):
             out, _ = p.communicate(timeout=timeout)
             results.append(TaskResult(i, p.returncode, out))
     finally:
+        for s, h in old.items(): signal.signal(s, h)
         for p in procs:
             if p.poll() is None: p.kill()
     return results

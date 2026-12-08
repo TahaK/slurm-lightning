@@ -1,0 +1,20 @@
+# Apptainer image for the training jobs: PyTorch (CUDA 12.6) + Lightning + InfiniBand userspace.
+# Build (see scripts/<cluster>/setup_env.sh):
+#   apptainer build --fakeroot slurm-lightning.sif scripts/apptainer/slurm-lightning.def
+# Versions match scripts/common/versions.sh.
+Bootstrap: docker
+From: pytorch/pytorch:2.14.1-cuda12.6-cudnn9-runtime
+
+%post
+    # libibverbs + providers let NCCL use InfiniBand from inside the container
+    # (without them multi-node NCCL silently falls back to slower TCP sockets).
+    apt-get update && apt-get install -y --no-install-recommends libibverbs1 ibverbs-providers librdmacm1 \
+        && rm -rf /var/lib/apt/lists/*
+    pip install --no-cache-dir "lightning==2.6.6" "jsonargparse[signatures]>=4.35" tensorboard wandb
+
+%environment
+    # Never pick up packages from ~/.local on the host.
+    export PYTHONNOUSERSITE=1
+
+%labels
+    org.opencontainers.image.source https://github.com/TahaK/slurm-lightning
