@@ -10,7 +10,12 @@ From: pytorch/pytorch:2.14.1-cuda12.6-cudnn9-runtime
     # (without them multi-node NCCL silently falls back to slower TCP sockets).
     apt-get update && apt-get install -y --no-install-recommends libibverbs1 ibverbs-providers librdmacm1 \
         && rm -rf /var/lib/apt/lists/*
-    pip install --no-cache-dir "lightning==2.6.6" "jsonargparse[signatures]>=4.35" tensorboard wandb
+    # Recent pytorch/pytorch images have no conda: torch lives in Ubuntu's system Python 3.12, which is
+    # marked EXTERNALLY-MANAGED (PEP 668). This image has one purpose, so installing next to torch is fine.
+    python3 -m pip install --no-cache-dir --break-system-packages \
+        "lightning==2.6.6" "jsonargparse[signatures]>=4.35" tensorboard wandb
+    # Fail the build right here if the stack doesn't import.
+    python3 -c "import torch, torchvision, lightning, jsonargparse; print('torch', torch.__version__, '| lightning', lightning.__version__)"
 
 %environment
     # Never pick up packages from ~/.local on the host.

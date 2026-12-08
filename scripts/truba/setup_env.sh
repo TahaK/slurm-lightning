@@ -18,14 +18,21 @@ mkdir -p "$SL_SCRATCH" "$SL_DATA_DIR"
 echo "== mode=$SL_ENV_MODE scratch=$SL_SCRATCH repo=$SL_REPO"
 
 if [ "$SL_ENV_MODE" = container ]; then
-  # Apptainer's cache and temp files can be many GB: keep them on scratch, not in home or /tmp.
+  # The layer cache is kept on scratch so later builds skip the download.
   export APPTAINER_CACHEDIR=${APPTAINER_CACHEDIR:-$SL_SCRATCH/.apptainer/cache}
-  export APPTAINER_TMPDIR=${APPTAINER_TMPDIR:-$SL_SCRATCH/.apptainer/tmp}
+  # The build unpacks several GB of layers. On Lustre that takes ~8 min, on a compute node's local
+  # NVMe (/tmp on kolyoz) much less. So: node-local disk inside a job, scratch on the login node.
+  if [ -n "${SLURM_JOB_ID:-}" ]; then
+    export APPTAINER_TMPDIR=${APPTAINER_TMPDIR:-${TMPDIR:-/tmp}/apptainer-$SLURM_JOB_ID}
+  else
+    export APPTAINER_TMPDIR=${APPTAINER_TMPDIR:-$SL_SCRATCH/.apptainer/tmp}
+  fi
   mkdir -p "$APPTAINER_CACHEDIR" "$APPTAINER_TMPDIR" "$(dirname "$SL_SIF")"
   if [ -f "$SL_SIF" ] && [ "${SL_REBUILD:-0}" != 1 ]; then
     echo "== $SL_SIF exists (SL_REBUILD=1 to rebuild)"
   else
     apptainer build --force --fakeroot "$SL_SIF" "$SL_REPO/scripts/apptainer/slurm-lightning.def"
+    if [ -n "${SLURM_JOB_ID:-}" ]; then rm -rf "$APPTAINER_TMPDIR"; fi
   fi
 else
   # uv and its caches/Python builds all live on scratch.

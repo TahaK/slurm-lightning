@@ -20,7 +20,7 @@ export OMP_NUM_THREADS=${OMP_NUM_THREADS:-1}
 export NCCL_DEBUG=${NCCL_DEBUG:-WARN}
 
 case "$SL_ENV_MODE" in
-  container) SL_PY=(apptainer exec --nv --bind "$SL_SCRATCH" "$SL_SIF" python) ;;
+  container) SL_PY=(apptainer exec --nv --bind "$SL_SCRATCH" "$SL_SIF" python3) ;;
   venv)      SL_PY=("$SL_VENV/bin/python") ;;
   *) echo "SL_ENV_MODE must be 'container' or 'venv', got '$SL_ENV_MODE'" >&2; return 1 ;;
 esac

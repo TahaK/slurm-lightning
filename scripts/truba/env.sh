@@ -22,7 +22,7 @@ export NCCL_DEBUG=${NCCL_DEBUG:-WARN}          # set to INFO when debugging mult
 case "$SL_ENV_MODE" in
   container)
     # --nv exposes the GPUs and driver; scratch is bound so data, repo and runs are visible inside.
-    SL_PY=(apptainer exec --nv --bind "$SL_SCRATCH" "$SL_SIF" python) ;;
+    SL_PY=(apptainer exec --nv --bind "$SL_SCRATCH" "$SL_SIF" python3) ;;
   venv)
     SL_PY=("$SL_VENV/bin/python") ;;
   *) echo "SL_ENV_MODE must be 'container' or 'venv', got '$SL_ENV_MODE'" >&2; return 1 ;;
