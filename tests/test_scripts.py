@@ -51,12 +51,14 @@ def test_sbatch_headers(path):
         assert '--trainer.num_nodes="$SLURM_NNODES"' in text and '--trainer.devices="$SLURM_NTASKS_PER_NODE"' in text
 
 
-def signal_fake_srun(sig: str, cwd: Path | None = None):
-    """Send SIG<sig> to every running fake_srun process (a portable `pkill -f`).
-    With `cwd`, signal every process running in that directory instead (tasks included)."""
+def signal_fake_srun(sig: str, cwd: Path | None = None, everything: bool = False):
+    """Send SIG<sig> to running fake_srun processes (a portable `pkill -f`), limited to those whose working
+    directory is `cwd` (one fake job; other tests and notebooks may run their own at the same time).
+    With `everything`, signal every process in `cwd`, tasks included."""
     for d in Path("/proc").glob("[0-9]*"):
         try:
-            hit = Path(os.readlink(d / "cwd")) == cwd if cwd else b"slurm_lightning.fake_srun" in (d / "cmdline").read_bytes()
+            hit = ((cwd is None or Path(os.readlink(d / "cwd")) == Path(cwd).resolve())
+                   and (everything or b"slurm_lightning.fake_srun" in (d / "cmdline").read_bytes()))
         except OSError: continue
         if hit and int(d.name) != os.getpid():
             try: os.kill(int(d.name), getattr(signal, f"SIG{sig}"))
@@ -76,7 +78,7 @@ def _sandbox(tmp_path: Path, job_id: int, nodes: int, tpn: int) -> dict:
                 f'exec {py} -m slurm_lightning.fake_srun --nodes "$SLURM_NNODES" '
                 f'--ntasks-per-node "$SLURM_NTASKS_PER_NODE" -- "$@"\n',
         # scancel --signal=USR1 JOB  ->  signal fake srun, which forwards it to the tasks
-        "scancel": f'#!/bin/bash\nexec {py} {Path(__file__).resolve()} "${{1#--signal=}}"\n',
+        "scancel": f'#!/bin/bash\nexec {py} {Path(__file__).resolve()} "${{1#--signal=}}" "$SLURM_SUBMIT_DIR"\n',
         "scontrol": f'#!/bin/bash\necho "$@" >> {tmp_path}/scontrol.log\n',
     }
     for name, body in stubs.items():
@@ -119,15 +121,16 @@ def test_train_sbatch_requeue_cycle(tmp_path):
             assert time.time() < end and p.poll() is None, "training never started"
             time.sleep(0.5)
         p.send_signal(signal.SIGUSR1)  # what `#SBATCH --signal=B:USR1@120` does near the time limit
-        end = time.time() + 150
+        end = time.time() + 300  # generous: CI runs this next to the notebooks on a few cores
         # Lightning (rank 0) and the batch shell both ask for a requeue.
         while not (log.exists() and log.read_text().count("requeue") >= 2):
-            assert time.time() < end, "no requeue requested"
+            if time.time() > end: break
             time.sleep(0.5)
     finally:
         # The stub scontrol doesn't end the job like a real requeue does, so stop it ourselves.
-        signal_fake_srun("KILL", cwd=(tmp_path / "submit").resolve())
+        signal_fake_srun("KILL", cwd=tmp_path / "submit", everything=True)
         out = p.communicate(timeout=60)[0]
+    assert log.exists() and log.read_text().count("requeue") >= 2, "no requeue requested:\n" + out[-4000:]
     assert set(log.read_text().split()) == {"requeue", str(job)}, out[-3000:]
     assert list(run_dir.glob("hpc_ckpt_*.ckpt")), out[-3000:]
 
@@ -139,4 +142,4 @@ def test_train_sbatch_requeue_cycle(tmp_path):
     assert "hpc_ckpt_1.ckpt" in r.stdout + r.stderr
 
 
-if __name__ == "__main__": signal_fake_srun(sys.argv[1])  # used by the scancel stub
+if __name__ == "__main__": signal_fake_srun(sys.argv[1], cwd=sys.argv[2])  # used by the scancel stub
