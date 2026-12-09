@@ -62,7 +62,7 @@ Expected in the log:
 
 ```text
 === nodes=1 [kolyozNN] ntasks=1 ntasks/node=1 cpus/task=16 gpus/node=1
-[rank 0/1] host=kolyozNN ... env=SLURMEnvironment gpu=cuda:0 NVIDIA H100 80GB HBM3 80GiB (visible: 1)
+[rank 0/1] host=kolyozNN ... env=SLURMEnvironment gpu=cuda:0 NVIDIA H100 80GB HBM3 79GiB (visible: 1)
 [rank 0/1] versions: {... 'torch': '2.14.1...', 'torch.cuda': '12.6', 'lightning': '2.6.6', ...}
 [rank 0/1] init_process_group backend=nccl MASTER_ADDR=kolyozNN MASTER_PORT=1....
 [rank 0/1] all_reduce sum=1 expected=1 -> OK

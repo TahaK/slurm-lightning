@@ -67,8 +67,10 @@ def run(timeout_s: int = 300) -> bool:
     # Same rendezvous the Trainer uses: MASTER_ADDR = first host in SLURM_NODELIST, port from the job id.
     addr, port = env.main_address, env.main_port
     if rank == 0: print(f"{tag} init_process_group backend={backend} MASTER_ADDR={addr} MASTER_PORT={port}", flush=True)
+    # device_id binds NCCL to this rank's GPU (and stops barrier() from warning about guessing it).
+    dev = torch.device("cuda", torch.cuda.current_device()) if use_cuda else None
     dist.init_process_group(backend, init_method=f"tcp://{addr}:{port}", rank=rank, world_size=world,
-                            timeout=timedelta(seconds=timeout_s))
+                            timeout=timedelta(seconds=timeout_s), device_id=dev)
     try:
         t = torch.tensor([rank + 1.0], device=f"cuda:{torch.cuda.current_device()}" if use_cuda else "cpu")
         dist.all_reduce(t)
