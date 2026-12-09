@@ -85,7 +85,7 @@ print them. Cluster-specific messages are paraphrased where we couldn't capture 
 | Log shows `USR1: time limit is close` but no requeue | Requeue disabled on the cluster, or `--requeue` missing | Add `--requeue`; otherwise resubmit with `--ckpt_path=runs/<job>/hpc_ckpt_N.ckpt` |
 | A new job resumes from an unrelated old checkpoint | Several jobs share one `default_root_dir` containing `hpc_ckpt_*` | Keep `default_root_dir=runs/<name>-<jobid>` (the scripts do) |
 | Requeued job starts from scratch | `default_root_dir` changed between runs (e.g. includes a timestamp) | Make it depend only on `$SLURM_JOB_ID` |
-| `Requeuing SLURM job ... failed with error code 127` in the log | Lightning couldn't find `scontrol` (inside a container) | Expected with Apptainer; the batch shell requeues instead (`sl_run_with_requeue`) |
+| `/bin/sh: 1: scontrol: not found` + `Requeuing SLURM job ... failed with error code 127` | Lightning's own requeue, run inside the container where `scontrol` doesn't exist | Nothing to fix: expected with Apptainer. The batch shell requeues a few seconds later (`requeueing job ...`). Seen on TRUBA job 1694157 |
 
 ### Environment setup
 

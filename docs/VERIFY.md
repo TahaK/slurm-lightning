@@ -8,6 +8,22 @@ short (≤ 15 min, ≤ 2 GPUs).
 Report back on the PR with **the commit you tested, the job IDs, the `sacct` lines and the log files**
 (see [What to report](#what-to-report)).
 
+## Verification record
+
+| Cluster | Date | Commit | Env mode | Result |
+|---|---|---|---|---|
+| TRUBA (`kolyoz-cuda`, H100) | 2026-12-09 | `608d425` | container | **passed**, steps 1–4 ([full record](https://github.com/TahaK/slurm-lightning/pull/2#issuecomment-7539163069)) |
+| UHeM (Altay) | — | — | — | not verified (optional) |
+
+| Step | Job | State | Elapsed | Nodes | Notes |
+|---|---|---|---|---|---|
+| 1 setup | 1694059 | COMPLETED 0:0 | 00:11:29 | kolyoz1 | Apptainer image built in the job; base-image layers were already cached on scratch |
+| 2 sanity 1×1 | 1694060 | COMPLETED 0:0 | 00:00:29 | kolyoz1 | `SANITY CHECK PASSED: 1 ranks`, NCCL 2.29.3 |
+| 3 DDP 2×1 | 1694156 | COMPLETED 0:0 | 00:00:47 | kolyoz[23-24] | 2 ranks on 2 nodes, NCCL `via NET/IB`, `max_epochs=2 reached` |
+| 4 requeue | 1694157 | REQUEUED, then cancelled | 00:02:02 + 00:01:16 | kolyoz23 | `hpc_ckpt_1.ckpt` written, `restart=1`, resumed from it |
+
+The steps below are what was run. Later commits that don't touch `scripts/` are covered by this record.
+
 ## TRUBA (ARF, `kolyoz-cuda`)
 
 Prerequisites: OpenVPN up, logged in to **cuda-ui** (`172.16.6.16`), with access to account `tbag197`.
@@ -116,6 +132,12 @@ Expected: `USR1: time limit is close`, an `hpc_ckpt_1.ckpt` in the run directory
 <ID3>`. Then, once the job has started again (same ID, `restart=1` in the banner),
 `Restoring states from the checkpoint path at runs/sl-train-<ID3>/hpc_ckpt_1.ckpt`.
 **Then cancel it**, otherwise it keeps requeueing: `scancel <ID3>`.
+
+In container mode the log also shows `/bin/sh: 1: scontrol: not found` and
+`Requeuing SLURM job <ID3> failed with error code 127`, right before the batch script's own
+`requeueing job <ID3>` line. This is expected and harmless: Lightning tries to requeue from inside the
+container, where `scontrol` doesn't exist, and the batch script then does the actual requeue
+(Chapter 6).
 
 ### Cleanup
 

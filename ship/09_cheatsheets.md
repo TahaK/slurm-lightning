@@ -5,7 +5,7 @@ description: TRUBA and UHeM on one page each
 
 ## TRUBA (ULAKBİM): ARF, `kolyoz-cuda`
 
-*Status: facts marked ✔ were checked on the cluster on 2026-12-08. The rest comes from
+*Status: the scripts were **verified on TRUBA on 2026-12-09**: setup, sanity, 2×1 DDP over InfiniBand, and requeue (jobs 1694059–1694157; see `docs/VERIFY.md`). Facts marked ✔ were checked on the cluster on 2026-12-08. The rest comes from
 [docs.truba.gov.tr](https://docs.truba.gov.tr). The scripts are verified with short jobs; see
 `docs/VERIFY.md`.*
 

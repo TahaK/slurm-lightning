@@ -50,8 +50,9 @@ sbatch scripts are shown but never run in CI. Those parts are checked on the rea
 :::{.callout-note}
 ## What has been tested where
 The Python code, configs and the shell logic of the scripts are tested on every commit. The scripts
-run end to end on CPU through a fake `srun`. **TRUBA** scripts are verified on the cluster with short
-jobs. **Other clusters (e.g. UHeM, İTÜ): planned.** The repo has draft UHeM scripts and a cheat
+run end to end on CPU through a fake `srun`. **TRUBA** scripts were verified on the cluster on
+2026-12-09: setup, 1-GPU sanity, 2-node DDP over InfiniBand, and checkpoint/requeue/resume. The
+job IDs and logs are in [`docs/VERIFY.md`](https://github.com/TahaK/slurm-lightning/blob/main/docs/VERIFY.md). **Other clusters (e.g. UHeM, İTÜ): planned.** The repo has draft UHeM scripts and a cheat
 sheet built from UHeM's public wiki. They are optional, **not** tested on Altay, and marked
 *unverified* wherever they appear.
 :::
