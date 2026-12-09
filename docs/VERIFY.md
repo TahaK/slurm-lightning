@@ -22,7 +22,7 @@ Report back on the PR with **the commit you tested, the job IDs, the `sacct` lin
 | 3 DDP 2×1 | 1694156 | COMPLETED 0:0 | 00:00:47 | kolyoz[23-24] | 2 ranks on 2 nodes, NCCL `via NET/IB`, `max_epochs=2 reached` |
 | 4 requeue | 1694157 | REQUEUED, then cancelled | 00:02:02 + 00:01:16 | kolyoz23 | `hpc_ckpt_1.ckpt` written, `restart=1`, resumed from it |
 
-The steps below are what was run. Later commits that don't touch `scripts/` are covered by this record.
+The steps below are what was run. Since `608d425`, the cluster scripts (`scripts/`) are unchanged. The one runtime change is that `sanity_check.py` now passes `device_id` to `init_process_group`, which removes a `barrier()` warning; it is tested on CPU in CI but not yet on a GPU.
 
 ## TRUBA (ARF, `kolyoz-cuda`)
 

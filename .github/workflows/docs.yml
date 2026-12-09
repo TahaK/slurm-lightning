@@ -5,8 +5,7 @@ name: Docs
 #   gh workflow run docs.yml -f ref=<ref>
 on:
   push:
-    # TEMPORARY: refik/renew-guide deploys a preview until PR #2 is merged. Remove before marking ready.
-    branches: [main, refik/renew-guide]
+    branches: [main]
   workflow_dispatch:
     inputs:
       ref:
