@@ -1,0 +1,17 @@
+# Tiny CPU run on synthetic data: for laptops, CI and the notebooks in this guide.
+# Layer it on top of the default: --config configs/default.yaml --config configs/smoke_cpu.yaml
+trainer:
+  accelerator: cpu
+  precision: 32-true
+  max_epochs: 2
+  limit_train_batches: 4
+  limit_val_batches: 2
+  log_every_n_steps: 1
+  enable_model_summary: false
+model:
+  width: 8
+data:
+  synthetic: true
+  synthetic_size: 256
+  batch_size: 16
+  num_workers: 0

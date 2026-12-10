@@ -1,0 +1,16 @@
+# Optional: add Weights & Biases next to CSV/TensorBoard, in offline mode.
+# Compute nodes have no internet, so runs are written to disk and synced later from the
+# login node with `wandb sync <run dir>/wandb/offline-run-*` (needs `pip install wandb`).
+# Layer it last: --config configs/default.yaml --config configs/wandb_offline.yaml
+trainer:
+  logger:
+    - class_path: lightning.pytorch.loggers.CSVLogger
+      init_args: {save_dir: runs, name: csv}
+    - class_path: lightning.pytorch.loggers.TensorBoardLogger
+      init_args: {save_dir: runs, name: tb}
+    - class_path: lightning.pytorch.loggers.WandbLogger
+      init_args:
+        save_dir: runs
+        project: slurm-lightning
+        offline: true
+        log_model: false   # checkpoints stay on scratch; don't upload them

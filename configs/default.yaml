@@ -1,0 +1,37 @@
+# Default training config for GPU clusters. Used by the sbatch scripts:
+#   srun python -m slurm_lightning.cli fit --config configs/default.yaml \
+#        --trainer.num_nodes=$SLURM_NNODES --trainer.devices=$SLURM_NTASKS_PER_NODE
+# Anything here can be overridden on the command line, e.g. --trainer.max_epochs=5.
+seed_everything: 42
+trainer:
+  accelerator: gpu
+  strategy: ddp            # one process per GPU, launched by srun (not by Lightning)
+  num_nodes: 1             # must equal #SBATCH --nodes            (the scripts pass $SLURM_NNODES)
+  devices: 1               # must equal #SBATCH --ntasks-per-node  (the scripts pass $SLURM_NTASKS_PER_NODE)
+  precision: bf16-mixed    # H100/H200/A100 support bf16; use 32-true on older GPUs
+  max_epochs: 10
+  default_root_dir: runs/local   # the scripts override this with runs/<job-name>-<job-id>
+  log_every_n_steps: 25
+  enable_progress_bar: false     # progress bars make huge, unreadable Slurm logs
+  logger:
+    - class_path: lightning.pytorch.loggers.CSVLogger
+      init_args: {save_dir: runs, name: csv}
+    - class_path: lightning.pytorch.loggers.TensorBoardLogger
+      init_args: {save_dir: runs, name: tb}
+  callbacks:
+    - class_path: lightning.pytorch.callbacks.ModelCheckpoint
+      init_args:
+        save_last: true          # last.ckpt: what you resume from in a new job
+        monitor: val/acc
+        mode: max
+        save_top_k: 1
+    - class_path: lightning.pytorch.callbacks.LearningRateMonitor
+model:
+  num_classes: 10
+  width: 64
+  lr: 0.002
+  weight_decay: 0.05
+data:
+  data_dir: null           # null -> $SL_DATA_DIR (set by scripts/<cluster>/env.sh), else ./data
+  batch_size: 256          # per GPU; the effective batch is batch_size * world_size
+  num_workers: 8

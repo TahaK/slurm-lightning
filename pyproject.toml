@@ -1,0 +1,64 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "slurm-lightning"
+dynamic = ["version"]
+description = "A guide and template for multi-node PyTorch Lightning training on Slurm clusters (TRUBA, UHeM)."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+authors = [{ name = "Taha Kocyigit", email = "taha.kocyigit@boun.edu.tr" }]
+keywords = ["slurm", "pytorch-lightning", "ddp", "hpc", "truba", "uhem"]
+# torch/torchvision are deliberately unpinned here: the cluster setup scripts install
+# the CUDA build that matches the cluster, and CI installs the CPU build.
+dependencies = [
+  "torch>=2.4",
+  "torchvision",
+  "lightning>=2.6,<2.7",
+  "jsonargparse[signatures]>=4.35",
+  "tensorboard",
+]
+
+[project.optional-dependencies]
+wandb = ["wandb"]
+dev = ["pytest", "fastship==0.1.31", "wandb"]
+
+[project.scripts]
+sl-train = "slurm_lightning.cli:main"
+sl-sanity = "slurm_lightning.sanity_check:main"
+sl-download = "slurm_lightning.data:main"
+
+[project.urls]
+Repository = "https://github.com/TahaK/slurm-lightning"
+Documentation = "https://tahak.github.io/slurm-lightning"
+
+[tool.setuptools.dynamic]
+version = { attr = "slurm_lightning.__version__" }
+
+[tool.setuptools.packages.find]
+include = ["slurm_lightning"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+filterwarnings = ["ignore::DeprecationWarning", "ignore::UserWarning"]
+
+[tool.fastship]
+lib-path = "slurm_lightning"
+title = "Slurm × Lightning"
+description = "From zero to multi-node PyTorch Lightning DDP on TRUBA"
+site-url = "https://tahak.github.io/slurm-lightning"
+toc = true
+toc-depth = 3
+css = "styles.css"
+nav-links = [
+  { text = "Start", href = "index.html" },
+  { text = "First job", href = "first_job.html" },
+  { text = "Multi-node", href = "multinode.html" },
+  { text = "Failure index", href = "debugging.html" },
+  { text = "Cheat sheets", href = "cheatsheets.html" },
+]
+tools = [
+  { icon = "github", href = "https://github.com/TahaK/slurm-lightning", label = "GitHub" },
+]
