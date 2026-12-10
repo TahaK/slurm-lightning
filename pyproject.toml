@@ -52,6 +52,10 @@ site-url = "https://tahak.github.io/slurm-lightning"
 toc = true
 toc-depth = 3
 css = "styles.css"
+# The Turkish edition lives in ship/tr and is built into _docs/tr after the English site;
+# see tools/i18n.py and "Translations" in README.md.
+exclude = ["tr", "tr/*"]
+post-docs = ["python ../tools/i18n.py build ."]
 nav-links = [
   { text = "Start", href = "index.html" },
   { text = "First job", href = "first_job.html" },

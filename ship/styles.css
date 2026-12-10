@@ -1,0 +1,6 @@
+/* EN | TR switch, added to the header by tools/i18n.py */
+.lang-switch { display: inline-flex; align-items: center; gap: .3em; font-size: .85em; margin-right: .5em; }
+.lang-switch a { text-decoration: none; padding: .1em .25em; border-radius: .25em; opacity: .7; }
+.lang-switch a[aria-current] { font-weight: 600; opacity: 1; }
+.lang-switch a:hover { opacity: 1; text-decoration: underline; }
+.lang-switch span { opacity: .4; }

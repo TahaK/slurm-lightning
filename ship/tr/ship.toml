@@ -1,0 +1,15 @@
+# The Turkish edition (/tr/). Not a standalone fastship site: `tools/i18n.py build` (the English
+# site's post-docs step) reads these settings and merges them over [tool.fastship] in pyproject.toml.
+title = "Slurm × Lightning"
+description = "TRUBA'da sıfırdan çok düğümlü PyTorch Lightning DDP eğitimine"
+site-url = "https://tahak.github.io/slurm-lightning/tr"
+css = "styles.css"
+open-graph = { locale = "tr_TR" }
+nav-links = [
+  { text = "Başlangıç", href = "index.html" },
+  { text = "İlk iş", href = "first_job.html" },
+  { text = "Çok düğüm", href = "multinode.html" },
+  { text = "Hata dizini", href = "debugging.html" },
+  { text = "Hızlı başvuru", href = "cheatsheets.html" },
+  { text = "Sözlük", href = "sozluk.html" },
+]
